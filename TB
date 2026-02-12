@@ -1,0 +1,57 @@
+module moore_tb;
+
+  reg clk;
+  reg rst;
+  reg in;
+  wire out;
+
+  // Instantiate DUT
+  moore dut (
+    .clk(clk),
+    .rst(rst),
+    .in(in),
+    .out(out)
+  );
+
+  // Clock generation (10ns period)
+  initial begin
+    clk = 0;
+    forever #5 clk = ~clk;
+  end
+
+  // Stimulus
+  initial begin
+
+    // Dump waveform
+    $dumpfile("moore.vcd");
+    $dumpvars(0, moore_tb);
+
+    // Initialize
+    rst = 1;
+    in  = 0;
+
+    #10;
+    rst = 0;
+
+    // Apply input sequence
+    #10 in = 1;
+    #10 in = 1;
+    #10 in = 0;
+    #10 in = 1;
+    #10 in = 0;
+    #10 in = 0;
+    #10 in = 1;
+    #10 in = 0;
+
+    #50;
+    $finish;
+  end
+
+  // Monitor
+
+ initial begin
+   $monitor("Time=%0t | rst=%b in=%b out=%b PS=%b NS=%b ",
+             $time, rst, in, out, dut.PS, dut.NS);
+ end
+endmodule
+
